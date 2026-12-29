@@ -32,11 +32,12 @@ function page(cls,html,left='卦录',go=historyPage){
 }
 function home(){
  ritual?.close();coins=[];q='';active=false
- page('room',`<div class=edition>问卦 三炷香 · 六爻</div><div class=title><h1>问卦<em>六<br>爻</em></h1><div class=tag>静心凝神，默念所问</div>
+ page('room opening',`<div class=title><h1>问卦<em>六<br>爻</em></h1><div class=tag>静心凝神，默念所问</div>
  <input id=q maxlength=160 autocomplete=off placeholder="写下所问之事（选填）"></div>
- <div class=smoke>${'<i></i>'.repeat(5)}</div><button id=burn aria-label="点香"></button>
- <footer>${btn('light','开始问卦','primary')}<div id=status>三炷香 · 静心三十秒</div></footer>`,icon('M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 21Q8 19 3 20ZM12 6V21')+' 卦录')
- on('light',light);on('burn',light)
+ <button id=burn aria-label="进入上香"></button>
+ <button class="reed ready" style="left:28%" aria-label="插第一根香"><b></b></button><button class="reed ready" style="left:50%" aria-label="插第二根香"><b></b></button><button class="reed ready" style="left:72%" aria-label="插第三根香"><b></b></button>
+ <footer>${btn('light','开始问卦','primary')}<div id=status>轻触下方三根香，逐根插入</div></footer>`,icon('M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 21Q8 19 3 20ZM12 6V21')+' 卦录')
+ on('light',light);on('burn',light);document.querySelectorAll('.ready').forEach((b,i)=>b.onclick=()=>{light();document.querySelectorAll('.altar .reed')[i].click()})
  }
 function light(){
  if(active)return
