@@ -1,3 +1,4 @@
+import {analyse,version} from './engine.mjs'
 import {inspect,choices,suggest} from './focus.mjs'
 import {chart} from './rules.mjs'
 import {read} from './book2.mjs'
@@ -6,7 +7,7 @@ export function record({t,coins,q,note='',context='',ai='',focus}) {
  let c=chart(coins,t)
  if(typeof context!=='string'||context.length>500||typeof ai!=='string'||ai.length>15000)throw Error()
  if(!choices.includes(focus))focus=suggest(q)
- return {t,q,coins,note,c,analysis:read(c),context,ai,focus,rules:inspect(c,q,focus)}
+ return {t,q,coins,note,c,version,report:analyse(c,q,focus),analysis:read(c),context,ai,focus,rules:inspect(c,q,focus)}
 }
 export const list=()=>JSON.parse(localStorage.getItem('wen1')||'[]')
 export function save(items){

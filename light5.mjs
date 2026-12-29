@@ -1,22 +1,34 @@
 export const music=new Audio('quiet.wav')
 const fx=new Audio('silver.wav')
-let ctx,buffer,gain
+let ctx,buffer,gain,volume
+music.loop=true;music.preload='auto';music.setAttribute('playsinline','')
+export function startSound(){
+ prepare()
+ if(ctx&&!volume)try{
+ const src=ctx.createMediaElementSource(music)
+ volume=ctx.createGain();src.connect(volume).connect(ctx.destination)
+ }catch{}
+ music.play().then(()=>{let el=document.querySelector('.audioTip');if(el)el.textContent=''}).catch(e=>{let el=document.querySelector('.audioTip');if(el&&e.name!=='AbortError')el.textContent='轻触香枝重试声音'})
+}
+export function fade(x){if(volume)volume.gain.value=x;else music.volume=x}
+export function stopSound(){music.pause();music.currentTime=0;fade(1)}
+
 const load=fetch('silver.wav').then(r=>r.arrayBuffer()).catch(()=>null)
 export function settings(){
  document.body.classList.toggle('still',localStorage.still==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)
  music.muted=fx.muted=localStorage.mute==='1'
- if(gain)gain.gain.value=music.muted?0:1
+ if(ctx&& !music.muted)ctx.resume().catch(()=>{});if(gain)gain.gain.value=music.muted?0:1
 }
 export function play(a=music){a.play().catch(()=>{})}
 async function prepare(){
  try{
  if(ctx){await ctx.resume();return}
- ctx=new AudioContext();gain=ctx.createGain();gain.connect(ctx.destination);settings()
+ ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);settings()
  await ctx.resume();buffer=await ctx.decodeAudioData(await load)
  }catch{}
 }
 function hit(i,drop=false){
- if(!buffer||ctx.state!=="running"){fx.currentTime=0;play(fx);return}
+ if(document.hidden)return; if(!buffer||ctx.state!=="running"){fx.currentTime=0;play(fx);return}
  const source=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime
  source.buffer=buffer;source.playbackRate.value=[1.18,.96,1.08,.89,1.24,1.03][i%6]
  source.connect(g).connect(gain)

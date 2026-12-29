@@ -1,5 +1,5 @@
-const version='wen-gua-v8'
-self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll('./ index.html v5.html mobile5.css mobile5.mjs light5.mjs silver.wav local4.mjs plain.mjs focus.mjs random.mjs rules.mjs lunar.js store2.mjs book2.mjs manifest.webmanifest quiet.wav m.ttf room.png shell.png 192.png 512.png'.split(' '))).then(()=>self.skipWaiting()))
+const version='wen-gua-v10'
+self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll('./ index.html ritual.css ritual.mjs altar.png engine.mjs deep.mjs v5.html mobile5.css mobile5.mjs light5.mjs silver.wav local4.mjs plain.mjs focus.mjs random.mjs rules.mjs lunar.js store2.mjs book2.mjs manifest.webmanifest quiet.wav m.ttf room.png shell.png 192.png 512.png'.split(' '))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{if(e.request.method!=="GET")return; e.respondWith(caches.open(version).then(async c=>{
  let r=await c.match(e.request)

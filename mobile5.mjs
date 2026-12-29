@@ -1,13 +1,15 @@
+import {ceremony} from './ritual.mjs'
+import {deep} from './deep.mjs'
 import {plain} from './plain.mjs'
 import {consult as taking} from './local4.mjs'
 import {toss} from './random.mjs'
 import {record,list,save,backup,restore} from './store2.mjs'
-import {music,play,settings,roll} from './light5.mjs'
+import {music,settings,roll} from './light5.mjs'
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog')
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const btn=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`
 const on=(id,fn)=>{let b=$('#'+id);if(b)b.onclick=fn}
-let q='',coins=[],t,busy=false,remaining,started,timer,active=false
+let ritual;let q='',coins=[],t,busy=false,active=false
 settings()
 function modal(html,cancel=()=>{}){
  dlg.innerHTML=html;dlg.oncancel=e=>{e.preventDefault();dlg.close();cancel()};dlg.showModal()
@@ -29,29 +31,23 @@ function page(cls,html,left='卦录',go=historyPage){
  window.scrollTo(0,0)
 }
 function home(){
- coins=[];q='';active=false;remaining=30000
- page('room',`<div class=edition>问卦 2.4 · 静心问卦</div><div class=title><h1>问卦<em>六<br>爻</em></h1><div class=tag>静心凝神，默念所问</div>
+ ritual?.close();coins=[];q='';active=false
+ page('room',`<div class=edition>问卦 三炷香 · 六爻</div><div class=title><h1>问卦<em>六<br>爻</em></h1><div class=tag>静心凝神，默念所问</div>
  <input id=q maxlength=160 autocomplete=off placeholder="写下所问之事（选填）"></div>
  <div class=smoke>${'<i></i>'.repeat(5)}</div><button id=burn aria-label="点香"></button>
- <footer>${btn('light','点 香 静 心','primary')}<div id=status>轻触香炉 · 静心三十秒</div></footer><div id=skipArea>${btn('skip','跳过 ›')}</div>`,icon('M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 21Q8 19 3 20ZM12 6V21')+' 卦录')
+ <footer>${btn('light','开始问卦','primary')}<div id=status>三炷香 · 静心三十秒</div></footer>`,icon('M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 21Q8 19 3 20ZM12 6V21')+' 卦录')
  on('light',light);on('burn',light)
- on('skip',()=>{if(active)pause();confirmBox('确定要跳过静心仪式吗？','确定跳过','继续静心',finish,()=>{if(active)resume();else light()})})
-}
+ }
 function light(){
  if(active)return
- active=true;main.classList.add('lit');$('#back').disabled=true;$('#light').remove();music.currentTime=0;resume()
+ q=$('#q').value.trim();active=true
+ page('room','<div class=altar><button id=skip>跳过</button><div class=audioTip></div><div class=prompt>请逐根轻触下方的香</div><div hidden class=prayer>请双手合十，举过头顶。<br>平复心绪，在心中默念你想问的问题。</div></div>','‹ 返回',home)
+ ritual=ceremony(main,finish)
+ on('skip',()=>{pause();confirmBox('确定要跳过静心仪式吗？','确定跳过','继续静心',finish,resume)})
 }
-function pause(){clearInterval(timer);remaining-=performance.now()-started;music.pause()}
-function resume(){
- started=performance.now();play()
- function tick(){let n=Math.ceil((remaining-performance.now()+started)/1000)
- if(n<=0)return finish()
- $('#status').textContent='静心中  ·  '+n+' 秒'}
- timer=setInterval(tick,150);tick()
-}
-function finish(){
- active=false;clearInterval(timer);music.pause();q=$('#q').value.trim();casting()
-}
+function pause(){ritual.pause()}
+function resume(){ritual.resume()}
+function finish(){ritual.close();active=false;casting()}
 const num='一二三四五六'
 const sum=a=>a.reduce((x,y)=>x+y)
 const faces=a=>a.map(x=>x===2?'正':'反').join('')
@@ -81,18 +77,18 @@ function detail(r,saved,back=historyPage){
  let {c,analysis}=r
  const diagrams=[c.a,c.b].map((h,j)=>'<section>'+(j?'变卦':'本卦')+'<h2>'+h.name+'</h2>'+c.rows.map((x,i)=>line(h.n>>i,!j&&x.move)).reverse().join('')+'<p>'+h.gong+'宫 · '+h.e+'</p></section>').join('')
  const rows=c.rows.map((x,i)=>`<tr class="${x.move?'red':''}"><td>${'初二三四五上'[i]}<br>${x.god}</td><td>${faces(r.coins[i])}<br>${x.label} ${x.x}${x.move?'动':''}</td>${[x.base,x.next].map(y=>'<td>'+y.kin+' '+y.role+'<br>'+y.na+'</td>').join('')}</tr>`).reverse().join('')
- page('paper',`<h2>卦 象</h2><p>${c.time} · 北京时间</p><h3>${esc(r.q)||'心中默问'}</h3>
+ page('paper',`<h2>卦 象</h2><p>${c.time} · 北京时间 · ${esc(r.version||"旧版")}</p><h3>${esc(r.q)||'心中默问'}</h3>
  <article>${diagrams}</article><strong>月建 ${c.month}　日辰 ${c.day}</strong>
  <div>${btn('jump','查看取用与动变')}</div><table><thead><tr><th>六神</th><th>钱面 / 爻</th><th>本卦</th><th>变卦</th></tr></thead>${rows}</table>
  <aside id=taking><h3>取用与动变</h3><label>用神　<select></select></label><p class=facts></p><div class=interpret></div><div class="plain explain"></div>
  </aside>
  <p>按节交接换月，零时换日。两卦六亲均以本卦宫五行为准，世应按各自卦宫列示。</p>
  ${analysis.map(([k,v])=>'<aside><h3>'+esc(k)+'</h3>'+esc(v)+plain(k,c,v)+'</aside>').join('')}
- <p>传统文化解读，仅供娱乐参考，不保证真实预测。</p>
+ <button id=deep class=primary>深度解卦</button><div id=reading aria-live=polite></div><p>传统文化解读，仅供娱乐参考，不保证真实预测。</p>
  
  ${btn('save',saved?'保存修改':'保存卦录','primary')}${saved?btn('del','删除记录'):''}<p id=msg></p>`,saved?'‹ 卦录':'‹ 返回',saved?back:casting)
  on('jump',()=>$('#taking').scrollIntoView({block:'start'}))
- taking($('#taking'),r)
+ taking($('#taking'),r);deep(r)
  on('save',()=>{if(save([r,...list().filter(x=>x.t!==r.t)])){detail(r,true,back);$('#msg').textContent='已保存至本机';$('#msg').scrollIntoView()}})
  on('del',()=>confirmBox('确定删除这条卦录？','删除','取消',()=>{if(save(list().filter(x=>x.t!==r.t)))back()}))
 }
@@ -123,6 +119,6 @@ function historyPage(){
  render()
 }
 home()
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&document.querySelector('#light')&&!document.querySelector('#q').value)location.reload()});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})}
 
 

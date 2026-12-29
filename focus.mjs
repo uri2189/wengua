@@ -15,7 +15,7 @@ export function link(a,b){
 }
 export function inspect(c,q,k=suggest(q)){
  const month=c.month[1],day=c.day[1],vacant=empty(c.day),broken=z[(z.indexOf(month)+6)%12]
- const tags=b=>[b.na[1]===broken?'月破':'',vacant.includes(b.na[1])?'旬空':''].filter(Boolean).join(' ')
+ const tags=b=>[b.na[1]===broken?'月破':'',vacant.includes(b.na[1])?'旬空':'',link(day,b.na[1]).includes('六冲')?'日冲':''].filter(Boolean).join(' ')
  const rows=c.rows.map(({base:b,next:n,move},i)=>({id:'初二三四五上'[i]+'爻',kin:b.kin,branch:b.na[1],role:b.role,flags:tags(b),move,change:move?n.na[1]:'',changeFlags:move?tags(n):''}))
  const targets=rows.filter(x=>x.kin===k||x.role===k)
  const lines=targets.map(x=>{
