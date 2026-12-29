@@ -1,8 +1,8 @@
-const version='wengua-ios-1'
-self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll('./ 192.png 512.png altar.png copy.mjs incense11.css incense11.mjs index.html LICENSE-lunar.txt light5.mjs lunar.js m.ttf manifest.webmanifest mobile5.css motion.mjs OFL.txt.txt quiet.wav random.mjs ritual.mjs room.png rules.mjs shell.png silver.wav store2.mjs'.split(' '))).then(()=>self.skipWaiting()))
+const version='wengua-ios-2'
+self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll('./ 192.png 512.png copy.mjs quick.mjs LICENSE-lunar.txt light5.mjs lunar.js m.ttf manifest.webmanifest mobile5.css motion.mjs OFL.txt.txt quiet.wav random.mjs ritual.mjs rules.mjs silver.wav store2.mjs'.split(' '))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{if(e.request.method!=="GET")return; e.respondWith(caches.open(version).then(async c=>{
- if(e.request.mode==='navigate'){try{let fresh=await fetch(e.request,{cache:'no-cache'});if(fresh.ok)return fresh}catch{}return (await c.match(e.request,{ignoreSearch:true}))||c.match('./')}
+ if(e.request.mode==='navigate'){try{let fresh=await fetch(e.request,{cache:'no-cache'});if(fresh.ok){c.put('./',fresh.clone()).catch(()=>{});return fresh}}catch{}return (await c.match(e.request,{ignoreSearch:true}))||c.match('./')}
  let r=await c.match(e.request)
  if(!r)return fetch(e.request)
  let range=e.request.headers.get('Range')?.match(/^bytes=(\d+)-(\d*)$/)
